@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:makalatura/core/services/logger_service.dart';
 import 'package:makalatura/core/ui/dialog_utils.dart';
+import 'package:makalatura/features/otk/data/models/from_model.dart';
 import 'package:makalatura/features/otk/data/models/waste_paper_model.dart';
 import 'package:makalatura/features/otk/data/models/cassa_model.dart';
 import 'package:makalatura/features/otk/data/models/cassa_category_model.dart';
@@ -29,6 +30,34 @@ class OtkBloc extends Bloc<OtkEvent, OtkState> {
     on<CreateCassaEvent>(_onCreateCassa);
     on<GetCassaCategoryListEvent>(_onGetCassaCategoryList);
     on<GetWastePaperFullListEvent>(_onGetWastePaperFullList);
+    on<GetFromModelListEvent>(_onGetFromModelList);
+  }
+
+  Future<void> _onGetFromModelList(
+    GetFromModelListEvent event,
+    Emitter<OtkState> emit,
+  ) async {
+    try {
+      LoggerService.i('Fetching from model list');
+
+      final result = await _otkUseCase.getFromModelList();
+
+      result.fold(
+        (failure) {
+          LoggerService.e('From model list fetch failed: ${failure.message}');
+        },
+        (fromModelList) {
+          LoggerService.i(
+            'From model list fetched successfully: ${fromModelList.length} items',
+          );
+          event.onSuccess?.call(fromModelList);
+        },
+      );
+    } catch (e, stackTrace) {
+      LoggerService.e(
+        'Exception during from model list fetch: $e\n$stackTrace',
+      );
+    }
   }
 
   Future<void> _onGetWastePaperList(
@@ -107,6 +136,7 @@ class OtkBloc extends Bloc<OtkEvent, OtkState> {
         id: event.id,
         weightOut: event.weightOut,
         discountPercent: event.discountPercent,
+        discountWeight: event.discountWeight,
         pricePerKg: event.pricePerKg,
         paymentType: event.paymentType,
         comment: event.comment,

@@ -50,7 +50,7 @@ class WastePaperFullModel {
   final String? createdBy;
   final String? updatedBy;
   final String carNumber;
-  final String driverName;
+  final String? supplier;
   final String? status; // status of payment
   final int weightIn;
   final int weightOut;
@@ -70,7 +70,7 @@ class WastePaperFullModel {
     this.createdBy,
     this.updatedBy,
     required this.carNumber,
-    required this.driverName,
+    this.supplier,
     this.status,
     required this.weightIn,
     required this.weightOut,
@@ -92,7 +92,7 @@ class WastePaperFullModel {
       createdBy: json['created_by'] as String?,
       updatedBy: json['updated_by'] as String?,
       carNumber: json['car_number'] as String,
-      driverName: json['driver_name'] as String,
+      supplier: json['supplier'] as String?,
       status: json['status'] as String?,
       weightIn: json['weight_in'] as int,
       weightOut: json['weight_out'] as int,
@@ -115,7 +115,7 @@ class WastePaperFullModel {
       'created_by': createdBy,
       'updated_by': updatedBy,
       'car_number': carNumber,
-      'driver_name': driverName,
+      'supplier': supplier,
       'status': status,
       'weight_in': weightIn,
       'weight_out': weightOut,

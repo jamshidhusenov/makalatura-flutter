@@ -16,7 +16,7 @@ class GetWastePaperListEvent extends OtkEvent {
 
 class CreateWastePaperEvent extends OtkEvent {
   final String carNumber;
-  final String driverName;
+  final int driverName;
   final int weightIn;
   final Function()? onSuccess;
 
@@ -34,7 +34,8 @@ class CreateWastePaperEvent extends OtkEvent {
 class UpdateWastePaperEvent extends OtkEvent {
   final int id;
   final int weightOut;
-  final int discountPercent;
+  final int? discountPercent;
+  final int? discountWeight;
   final int pricePerKg;
   final String paymentType;
   final String comment;
@@ -44,7 +45,8 @@ class UpdateWastePaperEvent extends OtkEvent {
   const UpdateWastePaperEvent({
     required this.id,
     required this.weightOut,
-    required this.discountPercent,
+    this.discountPercent,
+    this.discountWeight,
     required this.pricePerKg,
     required this.paymentType,
     required this.comment,
@@ -57,6 +59,7 @@ class UpdateWastePaperEvent extends OtkEvent {
     id,
     weightOut,
     discountPercent,
+    discountWeight,
     pricePerKg,
     paymentType,
     comment,
@@ -70,6 +73,13 @@ class GetCassaListEvent extends OtkEvent {
 
   @override
   List<Object?> get props => [];
+}
+
+class GetFromModelListEvent extends OtkEvent {
+  final Function(List<FromModel>)? onSuccess;
+  const GetFromModelListEvent({this.onSuccess});
+  @override
+  List<Object?> get props => [onSuccess];
 }
 
 class CreateCassaEvent extends OtkEvent {

@@ -2,7 +2,7 @@
 
 const String baseUrl = "http://91.98.28.137"; // Server
 
-// const String baseUrl = "http://10.0.36.172:8000"; // Jamoliddin
+// const String baseUrl = "http://10.0.36.158:8000"; // Jamoliddin
 
 // const String baseUrl = "http://10.0.36.112:8000"; // Nurmuhammad2
 

@@ -8,6 +8,7 @@ import 'package:makalatura/features/otk/data/models/waste_paper_model.dart';
 import 'package:makalatura/features/otk/data/models/cassa_model.dart';
 import 'package:makalatura/features/otk/data/models/cassa_category_model.dart';
 import 'package:makalatura/features/otk/data/models/waste_paper_full_model.dart';
+import 'package:makalatura/features/otk/data/models/from_model.dart';
 
 class OtkRemoteDataSource {
   final ITokenService _tokenService;
@@ -18,6 +19,37 @@ class OtkRemoteDataSource {
     required IHttpClient client,
   }) : _tokenService = tokenService,
        _client = client;
+
+  Future<List<FromModel>> getFromModelList() async {
+    return _tokenService.makeAuthenticatedRequest((token) async {
+      final headers = {
+        'accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      };
+
+      final response = await _client.get(
+        '$baseUrl/api/v1/waste-paper/supplier/list/',
+        headers: headers,
+      );
+
+      LoggerService.d('From Model List Response: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final list = fromModelFromJson(response.body);
+
+        return list;
+      } else {
+        LoggerService.e(
+          'From Model List Error: ${response.statusCode} - ${response.body}',
+        );
+        throw ServerException(
+          message: 'Failed to load from model list',
+          statusCode: response.statusCode,
+          errorText: response.body,
+        );
+      }
+    });
+  }
 
   Future<WastePaperResponseModel> getWastePaperList() async {
     return _tokenService.makeAuthenticatedRequest((token) async {
@@ -52,7 +84,7 @@ class OtkRemoteDataSource {
 
   Future<bool> createWastePaper({
     required String carNumber,
-    required String driverName,
+    required int driverName,
     required int weightIn,
   }) async {
     return _tokenService.makeAuthenticatedRequest((token) async {
@@ -63,7 +95,7 @@ class OtkRemoteDataSource {
 
       final body = json.encode({
         'car_number': carNumber,
-        'driver_name': driverName,
+        'supplier': driverName,
         'weight_in': weightIn,
       });
 
@@ -88,7 +120,8 @@ class OtkRemoteDataSource {
   Future<bool> updateWastePaper({
     required int id,
     required int weightOut,
-    required int discountPercent,
+    required int? discountPercent,
+    required int? discountWeight,
     required int pricePerKg,
     required String paymentType,
     required String comment,
@@ -102,12 +135,15 @@ class OtkRemoteDataSource {
 
       final body = json.encode({
         'weight_out': weightOut,
-        'discount_percent': discountPercent,
+        if (discountPercent != null) 'discount_percent': discountPercent,
+        if (discountWeight != null) 'discount_weight': discountWeight,
         'price_per_kg': pricePerKg,
         'payment_type': paymentType,
         'comment': comment,
         'is_paid': isPaid,
       });
+
+      LoggerService.d('Update Waste Paper Body: $body');
 
       final response = await _client.patch(
         '$baseUrl/api/v1/waste-paper/waste_paper/$id/update/',
@@ -242,11 +278,25 @@ class OtkRemoteDataSource {
       LoggerService.d('Waste Paper Full List Response: ${response.body}');
 
       if (response.statusCode == 200) {
-        final jsonList = json.decode(response.body);
-        return WastePaperFullResponseModel.fromJson(jsonList);
+        try {
+          final jsonList = json.decode(response.body);
+          return WastePaperFullResponseModel.fromJson(jsonList);
+        } catch (e) {
+          LoggerService.e('JSON parsing error: $e');
+          throw ServerException(
+            message: 'Failed to parse waste paper data',
+            statusCode: 500,
+            errorText: e.toString(),
+          );
+        }
       } else {
-        throw Exception(
-          'Failed to load waste paper full list: ${response.statusCode}',
+        LoggerService.e(
+          'Waste Paper Full List Error: ${response.statusCode} - ${response.body}',
+        );
+        throw ServerException(
+          message: 'Failed to load waste paper full list',
+          statusCode: response.statusCode,
+          errorText: response.body,
         );
       }
     });
